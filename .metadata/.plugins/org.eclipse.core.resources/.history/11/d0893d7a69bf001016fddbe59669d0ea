@@ -1,0 +1,96 @@
+/* queue_demo.c - OSA message queue demo */
+#include "Cpu.h"
+#include "Events.h"
+#include "queue_demo.h"
+
+#include "fsl_os_abstraction.h"
+#include "fsl_debug_console.h"
+
+#include "FreeRTOS.h"
+#include "task.h"
+#include <string.h>
+#include <stdio.h>
+
+/* === Message queue handle buffer (SDK-dependent) ===
+ * Many MCUX/OSA variants require a buffer for the queue handle.
+ * The required size macros are usually provided by the SDK:
+ *   - OSA_MSGQ_HANDLE_SIZE
+ *   - OSA_MSG_HANDLE_SIZE
+ *
+ * The expression below reserves enough bytes for the queue handle + message slots.
+ * If your SDK provides helper macros like MSGQ_HANDLE_BUFFER_DEFINE, use them instead.
+ */
+static uint8_t msgqHandleBuffer[/*size*/ (/* fallback expression - adjust if your SDK provides macros */ 512) ];
+/* If your SDK has these macros, you should instead do something like:
+ *   static uint8_t msgqHandleBuffer[OSA_MSGQ_HANDLE_SIZE + MSG_QUEUE_LENGTH * OSA_MSG_HANDLE_SIZE];
+ *
+ * and then cast it to (osa_msgq_handle_t).
+ */
+
+/* Casted handle pointer (osa_msgq_handle_t is usually a pointer type or pointer-sized array) */
+static osa_msgq_handle_t msgqHandle = (osa_msgq_handle_t)msgqHandleBuffer;
+
+/* Producer: sends demo_msg_t periodically using OSA_MsgQPut */
+void ProducerTask(void *param)
+{
+    osa_status_t status;
+    demo_msg_t msg;
+    uint32_t seq = 0;
+
+    /* Create the message queue:
+     * common prototype: OSA_MsgQCreate(osa_msgq_handle_t msgqHandle, uint32_t msgNo, uint32_t msgSize)
+     * If your SDK uses a different prototype (msgNo only), adapt accordingly.
+     */
+#if defined(OSA_MSGQ_HANDLE_SIZE) && defined(OSA_MSG_HANDLE_SIZE)
+    /* recommended declaration uses SDK macros, but we attempted a generic fallback above */
+#endif
+
+    /* Try create with msg count and element size (many SDKs support msgSize param) */
+    status = OSA_MsgQCreate(msgqHandle, MSG_QUEUE_LENGTH, sizeof(demo_msg_t));
+    if (status != kStatus_OSA_Success) {
+        DbgConsole_Printf("Producer: OSA_MsgQCreate failed: %d\n", status);
+        for(;;) { vTaskDelay(1000); }
+    }
+    DbgConsole_Printf("Producer: Queue created (length=%u)\n", (unsigned)MSG_QUEUE_LENGTH);
+
+    /* small delay to ensure consumer is ready (optional) */
+    vTaskDelay(pdMS_TO_TICKS(100));
+
+    for (;;) {
+        /* build message */
+        msg.seq = seq++;
+        snprintf(msg.payload, sizeof(msg.payload), "hello %u", (unsigned)msg.seq);
+
+        /* put message into queue */
+        status = OSA_MsgQPut(msgqHandle, (osa_msg_handle_t)&msg);
+        if (status == kStatus_OSA_Success) {
+            DbgConsole_Printf("Producer: put seq=%u\n", (unsigned)msg.seq);
+        } else {
+            DbgConsole_Printf("Producer: put FAILED status=%d\n", status);
+        }
+
+        /* periodic send every 700 ms (adjustable) */
+        vTaskDelay(pdMS_TO_TICKS(700));
+    }
+}
+
+/* Consumer: waits on queue with OSA_MsgQGet and prints messages */
+void ConsumerTask(void *param)
+{
+    osa_status_t status;
+    demo_msg_t rx;
+
+    /* Wait for messages indefinitely (OSA_WAIT_FOREVER). Use 0 for no wait. */
+    for (;;) {
+        DbgConsole_Printf("Consumer: waiting...\n");
+        status = OSA_MsgQGet(msgqHandle, (osa_msg_handle_t)&rx, OSA_WAIT_FOREVER);
+        if (status == kStatus_OSA_Success) {
+            DbgConsole_Printf("Consumer: got seq=%u payload=\"%s\"\n", (unsigned)rx.seq, rx.payload);
+        } else if (status == KOSA_StatusTimeout) {
+            /* shouldn't happen with OSA_WAIT_FOREVER */
+            DbgConsole_Printf("Consumer: timeout\n");
+        } else {
+            DbgConsole_Printf("Consumer: OSA_MsgQGet error %d\n", status);
+        }
+    }
+}

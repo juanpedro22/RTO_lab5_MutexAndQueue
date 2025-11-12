@@ -1,0 +1,144 @@
+/*
+ * os_tasks.c - Task1 (RED producer) and Task2 (GREEN consumer)
+ *
+ * Task1: RED on -> wait 500 ms -> post message to queue -> RED off -> wait 500 ms
+ * Task2: block on queue -> for each message perform GREEN ON (300 ms) then OFF (300 ms)
+ *
+ * Uses msgqHandle created in main.c (extern).
+ */
+
+#include "Cpu.h"
+#include "Events.h"
+#include "os_tasks.h"
+
+#include "FreeRTOS.h"
+#include "task.h"
+
+#include "fsl_os_abstraction.h"
+#if defined(__has_include)
+  #if __has_include("fsl_debug_console.h")
+    #include "fsl_debug_console.h"
+  #endif
+#endif
+
+#include "ledrgb_hal.h"
+#include <stdio.h>
+#include <string.h>
+
+/* Queue defs must match those in main.c (duplicate guarded typedefs ok) */
+#ifndef MSG_QUEUE_DEFS_PRESENT
+#define MSG_QUEUE_DEFS_PRESENT
+
+typedef struct {
+    uint32_t seq;
+    char payload[32];
+} demo_msg_t;
+
+#define MSG_QUEUE_LENGTH   8
+#define MSG_QUEUE_MSG_SIZE sizeof(demo_msg_t)
+
+#endif /* MSG_QUEUE_DEFS_PRESENT */
+
+/* Fallback pdMS_TO_TICKS if not present */
+#ifndef pdMS_TO_TICKS
+#define pdMS_TO_TICKS(ms) ((TickType_t)((((TickType_t)(ms) * (TickType_t)configTICK_RATE_HZ) + 500u) / 1000u))
+#endif
+
+/* External queue handle (created in main.c) */
+extern msg_queue_handler_t msgqHandle;
+
+/* ---------------- Task1_task (RED, producer) ---------------- */
+void Task1_task(os_task_param_t task_init_data)
+{
+    (void)task_init_data;
+    osa_status_t status;
+    demo_msg_t msg;
+    static uint32_t seq = 0;
+
+    ledrgb_init();
+
+#ifdef PEX_USE_RTOS
+    while (1) {
+#endif
+        /* RED ON */
+        ledrgb_setRedLed();
+#if defined(BOARD_DEBUG_UART_BASEADDR)
+        DbgConsole_Printf("Task1: RED ON (seq=%u) tick=%lu\r\n", (unsigned)seq, (unsigned long)xTaskGetTickCount());
+#endif
+
+        /* Keep RED ON for 500 ms */
+        vTaskDelay(pdMS_TO_TICKS(500));
+
+        /* Post a message to the queue to wake Task2 */
+        msg.seq = seq++;
+        snprintf(msg.payload, sizeof(msg.payload), "msg #%u", (unsigned)msg.seq);
+
+        status = OSA_MsgQPut(msgqHandle, (void *)&msg);
+        if (status != kStatus_OSA_Success) {
+#if defined(BOARD_DEBUG_UART_BASEADDR)
+            DbgConsole_Printf("Task1: OSA_MsgQPut failed (status=%d)\r\n", status);
+#endif
+            /* Optional: handle full queue (drop, retry, or block) */
+        } else {
+#if defined(BOARD_DEBUG_UART_BASEADDR)
+            DbgConsole_Printf("Task1: Msg posted seq=%u tick=%lu\r\n", (unsigned)msg.seq, (unsigned long)xTaskGetTickCount());
+#endif
+        }
+
+        /* RED OFF */
+        ledrgb_clearRedLed();
+#if defined(BOARD_DEBUG_UART_BASEADDR)
+        DbgConsole_Printf("Task1: RED OFF tick=%lu\r\n", (unsigned long)xTaskGetTickCount());
+#endif
+
+        vTaskDelay(pdMS_TO_TICKS(500));
+#ifdef PEX_USE_RTOS
+    }
+#endif
+}
+
+/* ---------------- Task2_task (GREEN, consumer) ---------------- */
+void Task2_task(os_task_param_t task_init_data)
+{
+    (void)task_init_data;
+    osa_status_t status;
+    demo_msg_t rx;
+
+    ledrgb_init();
+
+#ifdef PEX_USE_RTOS
+    while (1) {
+#endif
+        /* Block indefinitely until a message arrives */
+#if defined(BOARD_DEBUG_UART_BASEADDR)
+        DbgConsole_Printf("Task2: waiting for message tick=%lu\r\n", (unsigned long)xTaskGetTickCount());
+#endif
+        status = OSA_MsgQGet(msgqHandle, (void *)&rx, OSA_WAIT_FOREVER);
+        if (status == kStatus_OSA_Success) {
+#if defined(BOARD_DEBUG_UART_BASEADDR)
+            DbgConsole_Printf("Task2: got msg seq=%u tick=%lu\r\n", (unsigned)rx.seq, (unsigned long)xTaskGetTickCount());
+#endif
+            /* GREEN ON */
+            ledrgb_setGreenLed();
+#if defined(BOARD_DEBUG_UART_BASEADDR)
+            DbgConsole_Printf("Task2: GREEN ON tick=%lu\r\n", (unsigned long)xTaskGetTickCount());
+#endif
+            vTaskDelay(pdMS_TO_TICKS(300));
+
+            /* GREEN OFF */
+            ledrgb_clearGreenLed();
+#if defined(BOARD_DEBUG_UART_BASEADDR)
+            DbgConsole_Printf("Task2: GREEN OFF tick=%lu\r\n", (unsigned long)xTaskGetTickCount());
+#endif
+            vTaskDelay(pdMS_TO_TICKS(300));
+        } else {
+#if defined(BOARD_DEBUG_UART_BASEADDR)
+            DbgConsole_Printf("Task2: OSA_MsgQGet error (status=%d) tick=%lu\r\n", status, (unsigned long)xTaskGetTickCount());
+#endif
+            /* small backoff on error */
+            vTaskDelay(pdMS_TO_TICKS(100));
+        }
+#ifdef PEX_USE_RTOS
+    }
+#endif
+}

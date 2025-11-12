@@ -1,0 +1,37 @@
+#include "Cpu.h"
+#include "Events.h"
+#include "os_tasks.h"
+#include "fsl_os_abstraction.h"
+
+#define MSG_QUEUE_LENGTH 5
+#define MSG_QUEUE_MSG_SIZE sizeof(uint32_t)
+
+/* Buffer de fila e handle global */
+static msg_queue_t msgqHandleBuffer;
+msg_queue_handler_t msgqHandle;
+
+int main(void)
+{
+    /* Inicializa periféricos e RTOS */
+    PE_low_level_init();
+
+    /* Cria fila (5 mensagens, cada de 4 bytes) */
+    msgqHandle = OSA_MsgQCreate(&msgqHandleBuffer, MSG_QUEUE_LENGTH, MSG_QUEUE_MSG_SIZE);
+
+    if (msgqHandle == (msg_queue_handler_t)0 || msgqHandle == (msg_queue_handler_t)-1) {
+        /* Se falhar, piscar LED vermelho rápido para indicar erro */
+        ledrgb_init();
+        while (1) {
+            ledrgb_setRedLed();
+            OSA_TimeDelay(100);
+            ledrgb_clearRedLed();
+            OSA_TimeDelay(100);
+        }
+    }
+
+    /* Inicia o RTOS (as tasks Task1 e Task2 são criadas pelo Processor Expert) */
+    PEX_RTOS_START();
+
+    /* Nunca chega aqui */
+    for(;;);
+}

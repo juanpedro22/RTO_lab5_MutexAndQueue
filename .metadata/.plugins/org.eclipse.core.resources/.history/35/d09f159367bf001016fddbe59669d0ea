@@ -1,0 +1,46 @@
+/* main_no_dbg.c - minimal main without fsl_debug_console dependency */
+
+#include "Cpu.h"
+#include "Events.h"
+#include "os_tasks.h"
+
+#include "queue_demo.h"
+
+#include "fsl_os_abstraction.h"
+#include "free_rtos.h"
+#include "osa1.h" /* ensure osa component present if using Processor Expert */
+
+#if CPU_INIT_CONFIG
+  #include "Init_Config.h"
+#endif
+
+/* Message queue handle buffer (same as before) */
+#if defined(OSA_MSGQ_HANDLE_SIZE) && defined(OSA_MSG_HANDLE_SIZE)
+static uint8_t msgqHandleBuffer[OSA_MSGQ_HANDLE_SIZE + MSG_QUEUE_LENGTH * OSA_MSG_HANDLE_SIZE];
+#else
+static uint8_t msgqHandleBuffer[512];
+#endif
+
+osa_msgq_handle_t msgqHandle = (osa_msgq_handle_t)msgqHandleBuffer;
+
+int main(void)
+{
+  PE_low_level_init();
+
+  /* Create message queue before RTOS start */
+  {
+    osa_status_t status;
+    status = OSA_MsgQCreate(msgqHandle, MSG_QUEUE_LENGTH, MSG_QUEUE_MSG_SIZE);
+    if (status != kStatus_OSA_Success) {
+        /* if you don't have debug console, just trap here */
+        for(;;) {}
+    }
+  }
+
+#ifdef PEX_RTOS_START
+  PEX_RTOS_START();
+#endif
+
+  for(;;) {}
+  return 0;
+}

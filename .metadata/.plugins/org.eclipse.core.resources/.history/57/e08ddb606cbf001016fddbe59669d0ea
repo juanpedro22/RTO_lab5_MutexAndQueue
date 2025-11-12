@@ -1,0 +1,104 @@
+#include "Cpu.h"
+#include "Events.h"
+#include "os_tasks.h"
+
+#include "FreeRTOS.h"
+#include "task.h"
+
+#include "fsl_os_abstraction.h"
+#include "ledrgb_hal.h"
+
+#ifndef pdMS_TO_TICKS
+#define pdMS_TO_TICKS(ms) ((TickType_t)(((TickType_t)(ms) * (TickType_t)configTICK_RATE_HZ) / 1000U))
+#endif
+
+/* Estrutura da mensagem */
+typedef struct {
+    uint32_t seq;
+} demo_msg_t;
+
+/* Fila compartilhada */
+extern msg_queue_handler_t msgqHandle;
+
+/* ---------------- Task1 (Produtora) ---------------- */
+void Task1_task(os_task_param_t task_init_data)
+{
+    typedef enum { STATE_RED_ON, STATE_RED_OFF } fsm1_state_t;
+    fsm1_state_t currentState = STATE_RED_ON;
+
+    ledrgb_init();
+
+    demo_msg_t msg;
+    static uint32_t seq = 0;
+
+#ifdef PEX_USE_RTOS
+    while (1) {
+#endif
+        switch (currentState) {
+            case STATE_RED_ON:
+                /* Acende vermelho e espera 500ms */
+                ledrgb_setRedLed();
+                vTaskDelay(pdMS_TO_TICKS(500));
+
+                /* Envia mensagem à fila */
+                msg.seq = seq++;
+                OSA_MsgQPut(msgqHandle, (void *)&msg);
+
+                /* Muda estado */
+                currentState = STATE_RED_OFF;
+                break;
+
+            case STATE_RED_OFF:
+                ledrgb_clearRedLed();
+                vTaskDelay(pdMS_TO_TICKS(500));
+                currentState = STATE_RED_ON;
+                break;
+
+            default:
+                currentState = STATE_RED_ON;
+                break;
+        }
+#ifdef PEX_USE_RTOS
+    }
+#endif
+}
+
+/* ---------------- Task2 (Consumidora) ---------------- */
+void Task2_task(os_task_param_t task_init_data)
+{
+    typedef enum { STATE_GREEN_ON, STATE_GREEN_OFF } fsm2_state_t;
+    fsm2_state_t currentState = STATE_GREEN_ON;
+
+    ledrgb_init();
+
+    demo_msg_t rx;
+    osa_status_t status;
+
+#ifdef PEX_USE_RTOS
+    while (1) {
+#endif
+        /* Bloqueia até receber mensagem */
+        status = OSA_MsgQGet(msgqHandle, (void *)&rx, OSA_WAIT_FOREVER);
+        if (status == kStatus_OSA_Success) {
+            switch (currentState) {
+                case STATE_GREEN_ON:
+                    ledrgb_setGreenLed();
+                    vTaskDelay(pdMS_TO_TICKS(300));
+                    currentState = STATE_GREEN_OFF;
+                    break;
+
+                case STATE_GREEN_OFF:
+                    ledrgb_clearGreenLed();
+                    vTaskDelay(pdMS_TO_TICKS(300));
+                    currentState = STATE_GREEN_ON;
+                    break;
+
+                default:
+                    currentState = STATE_GREEN_ON;
+                    break;
+            }
+        }
+#ifdef PEX_USE_RTOS
+    }
+#endif
+}

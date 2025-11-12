@@ -1,0 +1,139 @@
+/* os_tasks.c — Tasks with FSMs and OSA message queue usage
+ *
+ * Task1: RED FSM (RED_ON / RED_OFF). After RED_ON delay it posts a message to queue (OSA_MsgQPut).
+ * Task2: GREEN FSM (waiting on queue). It blocks on OSA_MsgQGet and when receives message it
+ *        performs GREEN_ON / GREEN_OFF cycle.
+ */
+
+#include "Cpu.h"
+#include "Events.h"
+#include "os_tasks.h"
+
+#include "FreeRTOS.h"
+#include "task.h"
+#include "fsl_os_abstraction.h"
+#include "fsl_debug_console.h"
+
+#include <stdio.h>
+#include <string.h>
+
+#include "queue_demo.h" /* demo_msg_t, MSG_QUEUE_* */
+
+/* Fallback pdMS_TO_TICKS if not provided */
+#ifndef pdMS_TO_TICKS
+#define pdMS_TO_TICKS(ms) ((TickType_t)((((TickType_t)(ms) * (TickType_t)configTICK_RATE_HZ) + 500u) / 1000u))
+#endif
+
+/* extern queue handle created in main.c */
+extern osa_msgq_handle_t msgqHandle;
+
+/* ---------------- Task1 (RED) ---------------- */
+void Task1_task(os_task_param_t task_init_data)
+{
+    typedef enum { STATE_RED_ON, STATE_RED_OFF } fsm1_state_t;
+    fsm1_state_t currentState = STATE_RED_ON;
+
+    demo_msg_t msg;
+    static uint32_t seq = 0;
+    osa_status_t status;
+
+    /* Initialize hw (idempotent) */
+    ledrgb_init();
+
+#ifdef PEX_USE_RTOS
+    while (1) {
+#endif
+        switch (currentState) {
+            case STATE_RED_ON:
+                /* set RED */
+                ledrgb_setRedLed();
+                DbgConsole_Printf("Task1: RED set at tick=%lu\r\n", (unsigned long)xTaskGetTickCount());
+
+                /* keep RED ON for 500 ms */
+                vTaskDelay(pdMS_TO_TICKS(500));
+
+                /* After RED ON period, send a message to the queue to notify Task2 */
+                msg.seq = seq++;
+                snprintf(msg.payload, sizeof(msg.payload), "msg #%u", (unsigned)msg.seq);
+
+                status = OSA_MsgQPut(msgqHandle, (osa_msg_handle_t)&msg);
+                if (status == kStatus_OSA_Success) {
+                    DbgConsole_Printf("Task1: MsgQPut seq=%u at tick=%lu\r\n", (unsigned)msg.seq, (unsigned long)xTaskGetTickCount());
+                } else {
+                    DbgConsole_Printf("Task1: MsgQPut FAILED status=%d\r\n", status);
+                }
+
+                currentState = STATE_RED_OFF;
+                break;
+
+            case STATE_RED_OFF:
+                /* clear RED */
+                ledrgb_clearRedLed();
+                DbgConsole_Printf("Task1: RED cleared at tick=%lu\r\n", (unsigned long)xTaskGetTickCount());
+
+                /* RED OFF period */
+                vTaskDelay(pdMS_TO_TICKS(500));
+                currentState = STATE_RED_ON;
+                break;
+
+            default:
+                currentState = STATE_RED_ON;
+                break;
+        }
+#ifdef PEX_USE_RTOS
+    }
+#endif
+}
+
+/* ---------------- Task2 (GREEN) ----------------
+ * Waits on queue and executes green cycle each time a message arrives.
+ */
+void Task2_task(os_task_param_t task_init_data)
+{
+    typedef enum { STATE_GREEN_ON, STATE_GREEN_OFF } fsm2_state_t;
+    fsm2_state_t currentState = STATE_GREEN_ON;
+
+    demo_msg_t rx;
+    osa_status_t status;
+
+    ledrgb_init();
+
+#ifdef PEX_USE_RTOS
+    while (1) {
+#endif
+
+        /* Block until a message arrives */
+        DbgConsole_Printf("Task2: waiting for message at tick=%lu\r\n", (unsigned long)xTaskGetTickCount());
+        status = OSA_MsgQGet(msgqHandle, (osa_msg_handle_t)&rx, OSA_WAIT_FOREVER);
+        if (status == kStatus_OSA_Success) {
+            DbgConsole_Printf("Task2: Got msg seq=%u at tick=%lu\r\n", (unsigned)rx.seq, (unsigned long)xTaskGetTickCount());
+            /* perform green cycle once per message */
+            switch (currentState) {
+                case STATE_GREEN_ON:
+                    ledrgb_setGreenLed();
+                    DbgConsole_Printf("Task2: GREEN set at tick=%lu\r\n", (unsigned long)xTaskGetTickCount());
+                    vTaskDelay(pdMS_TO_TICKS(300));
+                    currentState = STATE_GREEN_OFF;
+                    break;
+
+                case STATE_GREEN_OFF:
+                    ledrgb_clearGreenLed();
+                    DbgConsole_Printf("Task2: GREEN cleared at tick=%lu\r\n", (unsigned long)xTaskGetTickCount());
+                    vTaskDelay(pdMS_TO_TICKS(300));
+                    currentState = STATE_GREEN_ON;
+                    break;
+
+                default:
+                    currentState = STATE_GREEN_ON;
+                    break;
+            }
+        } else {
+            DbgConsole_Printf("Task2: OSA_MsgQGet error %d\r\n", status);
+            /* small delay to avoid spin if error */
+            vTaskDelay(pdMS_TO_TICKS(1000));
+        }
+
+#ifdef PEX_USE_RTOS
+    }
+#endif
+}

@@ -1,0 +1,89 @@
+/*
+ * main.c - create OSA message queue and start RTOS
+ *
+ * Create the msg_queue_t buffer and the msg_queue_handler_t handle here,
+ * so os_tasks.c can use the queue without creating it again.
+ */
+
+#include "Cpu.h"
+#include "Events.h"
+#include "os_tasks.h"
+
+#include "fsl_os_abstraction.h"
+#include "free_rtos.h"
+#include "osa1.h"
+
+#if defined(__has_include)
+  #if __has_include("fsl_debug_console.h")
+    #include "fsl_debug_console.h"
+  #endif
+#endif
+
+#if CPU_INIT_CONFIG
+  #include "Init_Config.h"
+#endif
+
+/* ---------------- Queue definitions (shared with os_tasks.c) ----------------
+   Keep these definitions in sync with your project. You can move them to a
+   separate header (queue_defs.h) if you prefer.
+*/
+#ifndef MSG_QUEUE_DEFS_PRESENT
+#define MSG_QUEUE_DEFS_PRESENT
+
+/* demo message payload */
+typedef struct {
+    uint32_t seq;
+    char payload[32];
+} demo_msg_t;
+
+#define MSG_QUEUE_LENGTH   8
+#define MSG_QUEUE_MSG_SIZE sizeof(demo_msg_t)
+
+#endif /* MSG_QUEUE_DEFS_PRESENT */
+/* -------------------------------------------------------------------------- */
+
+/* Queue buffer and handle (created in main) */
+static msg_queue_t msgqHandleBuffer;          /* storage object for the queue */
+msg_queue_handler_t msgqHandle = (msg_queue_handler_t)0; /* exported handle */
+
+/* main */
+int main(void)
+{
+    osa_status_t qstatus;
+
+    /* Processor Expert init */
+    PE_low_level_init();
+#ifdef BOARD_DEBUG_UART_BASEADDR
+  DbgConsole_Printf("\r\nMain: init done, creating queue...\r\n");
+#endif
+
+#ifdef BOARD_DEBUG_UART_BASEADDR
+    /* optional console init (if available) */
+    DbgConsole_Init(BOARD_DEBUG_UART_BASEADDR,
+                    BOARD_DEBUG_UART_BAUDRATE,
+                    DEBUG_CONSOLE_DEVICE_TYPE_UART,
+                    BOARD_DEBUG_UART_CLK_FREQ);
+    DbgConsole_Printf("\r\nMain: LAB - MsgQ demo starting\r\n");
+#endif
+
+    /* Create the message queue before RTOS start */
+    msgqHandle = OSA_MsgQCreate(&msgqHandleBuffer, MSG_QUEUE_LENGTH, MSG_QUEUE_MSG_SIZE);
+    if ( (msgqHandle == (msg_queue_handler_t)0) || (msgqHandle == (msg_queue_handler_t)-1) ) {
+#ifdef BOARD_DEBUG_UART_BASEADDR
+        DbgConsole_Printf("Main: OSA_MsgQCreate failed (invalid handle)\r\n");
+#endif
+        for(;;) { /* fatal - trap for debug */ }
+    } else {
+#ifdef BOARD_DEBUG_UART_BASEADDR
+        DbgConsole_Printf("Main: MsgQ created (len=%u, msg=%u)\r\n", (unsigned)MSG_QUEUE_LENGTH, (unsigned)MSG_QUEUE_MSG_SIZE);
+#endif
+    }
+
+    /* Start RTOS (Processor Expert macro) */
+#ifdef PEX_RTOS_START
+    PEX_RTOS_START();
+#endif
+
+    for(;;) {} /* should not reach */
+    return 0;
+}

@@ -1,0 +1,111 @@
+#include "Cpu.h"
+#include "Events.h"
+#include "os_tasks.h"
+
+#include "FreeRTOS.h"
+#include "task.h"
+
+#include "fsl_os_abstraction.h"
+#include "ledrgb_hal.h"
+
+#ifndef pdMS_TO_TICKS
+#define pdMS_TO_TICKS(ms) ((TickType_t)(((TickType_t)(ms) * (TickType_t)configTICK_RATE_HZ) / 1000U))
+#endif
+
+/* Estrutura da mensagem */
+typedef struct {
+    uint32_t seq;
+} demo_msg_t;
+
+/* Fila compartilhada */
+extern msg_queue_handler_t msgqHandle;
+
+/* ---------------- Task1 (Producer) ---------------- */
+void Task1_task(os_task_param_t task_init_data)
+{
+    typedef enum { STATE_RED_ON, STATE_RED_OFF } fsm1_state_t;
+    fsm1_state_t currentState = STATE_RED_ON;
+
+    ledrgb_init();
+
+    demo_msg_t msg;
+    static uint32_t seq = 0;
+
+#ifdef PEX_USE_RTOS
+    while (1) {
+#endif
+        switch (currentState) {
+            case STATE_RED_ON:
+                /* Turn RED on for 500 ms */
+                ledrgb_setRedLed();
+                vTaskDelay(pdMS_TO_TICKS(500));
+
+                /* --- CORRECTION: turn RED off BEFORE posting the message --- */
+                ledrgb_clearRedLed();
+
+                /* Small yield to ensure LED update is visible before posting (optional) */
+                taskYIELD(); /* tiny cooperative yield, not strictly needed */
+
+                /* Now post the message to the queue */
+                msg.seq = seq++;
+                OSA_MsgQPut(msgqHandle, (void *)&msg);
+
+                /* Move to OFF state (keeps spacing) */
+                currentState = STATE_RED_OFF;
+                break;
+
+            case STATE_RED_OFF:
+                /* Wait 500 ms while red is off */
+                vTaskDelay(pdMS_TO_TICKS(500));
+                currentState = STATE_RED_ON;
+                break;
+
+            default:
+                currentState = STATE_RED_ON;
+                break;
+        }
+#ifdef PEX_USE_RTOS
+    }
+#endif
+}
+
+/* ---------------- Task2 (Consumer) ---------------- */
+void Task2_task(os_task_param_t task_init_data)
+{
+    typedef enum { STATE_GREEN_ON, STATE_GREEN_OFF } fsm2_state_t;
+    fsm2_state_t currentState = STATE_GREEN_ON;
+
+    ledrgb_init();
+
+    demo_msg_t rx;
+    osa_status_t status;
+
+#ifdef PEX_USE_RTOS
+    while (1) {
+#endif
+        /* Block until a message arrives */
+        status = OSA_MsgQGet(msgqHandle, (void *)&rx, OSA_WAIT_FOREVER);
+        if (status == kStatus_OSA_Success) {
+            /* Run one green cycle per message received */
+            switch (currentState) {
+                case STATE_GREEN_ON:
+                    ledrgb_setGreenLed();
+                    vTaskDelay(pdMS_TO_TICKS(300));
+                    currentState = STATE_GREEN_OFF;
+                    break;
+
+                case STATE_GREEN_OFF:
+                    ledrgb_clearGreenLed();
+                    vTaskDelay(pdMS_TO_TICKS(300));
+                    currentState = STATE_GREEN_ON;
+                    break;
+
+                default:
+                    currentState = STATE_GREEN_ON;
+                    break;
+            }
+        }
+#ifdef PEX_USE_RTOS
+    }
+#endif
+}

@@ -1,0 +1,40 @@
+/* main.c - create queue, tasks, start RTOS */
+#include "Cpu.h"
+#include "Events.h"
+#include "queue_demo.h"
+
+#include "fsl_os_abstraction.h" /* OSA APIs */
+#include "fsl_debug_console.h"
+
+#include "FreeRTOS.h"
+#include "task.h"
+
+/* Forward task prototypes (implemented in queue_demo.c) */
+extern void ProducerTask(void *param);
+extern void ConsumerTask(void *param);
+
+/* Stack sizes and priorities (adjust to your project) */
+#define PRIO_PRODUCER 2
+#define PRIO_CONSUMER 3
+#define STACK_SZ      512
+
+int main(void)
+{
+    PE_low_level_init(); /* Processor Expert init */
+
+    DbgConsole_Init(BOARD_DEBUG_UART_BASEADDR,
+                    BOARD_DEBUG_UART_BAUDRATE,
+                    DEBUG_CONSOLE_DEVICE_TYPE_UART,
+                    BOARD_DEBUG_UART_CLK_FREQ);
+
+    /* Create RTOS tasks (Processor Expert style name `os_task_create` varies;
+       here we use FreeRTOS xTaskCreate directly for portability in a new project) */
+    (void)xTaskCreate(ProducerTask, "Producer", STACK_SZ/sizeof(StackType_t), NULL, PRIO_PRODUCER, NULL);
+    (void)xTaskCreate(ConsumerTask, "Consumer", STACK_SZ/sizeof(StackType_t), NULL, PRIO_CONSUMER, NULL);
+
+    /* Start scheduler */
+    vTaskStartScheduler();
+
+    for(;;) { } /* should never reach here */
+    return 0;
+}

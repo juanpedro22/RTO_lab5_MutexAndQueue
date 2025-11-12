@@ -1,0 +1,126 @@
+/* os_tasks.c — Tasks with FSMs and OSA message queue usage (SDK msg_queue_t variant) */
+
+#include "Cpu.h"
+#include "Events.h"
+#include "os_tasks.h"
+
+#include "FreeRTOS.h"
+#include "task.h"
+#include "fsl_os_abstraction.h"
+#include "fsl_debug_console.h"
+
+#include <stdio.h>
+#include <string.h>
+
+#include "queue_demo.h" /* demo_msg_t, MSG_QUEUE_* */
+
+/* Fallback pdMS_TO_TICKS if not provided */
+#ifndef pdMS_TO_TICKS
+#define pdMS_TO_TICKS(ms) ((TickType_t)((((TickType_t)(ms) * (TickType_t)configTICK_RATE_HZ) + 500u) / 1000u))
+#endif
+
+/* extern queue handle created in main.c */
+extern msg_queue_handler_t msgqHandle;
+
+/* ---------------- Task1 (RED) ---------------- */
+void Task1_task(os_task_param_t task_init_data)
+{
+    typedef enum { STATE_RED_ON, STATE_RED_OFF } fsm1_state_t;
+    fsm1_state_t currentState = STATE_RED_ON;
+
+    demo_msg_t msg;
+    static uint32_t seq = 0;
+    osa_status_t status;
+
+    ledrgb_init();
+
+#ifdef PEX_USE_RTOS
+    while (1) {
+#endif
+        switch (currentState) {
+            case STATE_RED_ON:
+                ledrgb_setRedLed();
+                DbgConsole_Printf("Task1: RED set at tick=%lu\r\n", (unsigned long)xTaskGetTickCount());
+
+                vTaskDelay(pdMS_TO_TICKS(500));
+
+                /* Fill message and post to the queue (notify Task2) */
+                msg.seq = seq++;
+                snprintf(msg.payload, sizeof(msg.payload), "msg #%u", (unsigned)msg.seq);
+
+                /* OSA_MsgQPut signature in many SDKs: osa_status_t OSA_MsgQPut(msg_queue_handler_t handle, void *msg) */
+                status = OSA_MsgQPut(msgqHandle, (void *)&msg);
+                if (status == kStatus_OSA_Success) {
+                    DbgConsole_Printf("Task1: MsgQPut seq=%u at tick=%lu\r\n", (unsigned)msg.seq, (unsigned long)xTaskGetTickCount());
+                } else {
+                    DbgConsole_Printf("Task1: MsgQPut FAILED status=%d\r\n", status);
+                }
+
+                currentState = STATE_RED_OFF;
+                break;
+
+            case STATE_RED_OFF:
+                ledrgb_clearRedLed();
+                DbgConsole_Printf("Task1: RED cleared at tick=%lu\r\n", (unsigned long)xTaskGetTickCount());
+
+                vTaskDelay(pdMS_TO_TICKS(500));
+                currentState = STATE_RED_ON;
+                break;
+
+            default:
+                currentState = STATE_RED_ON;
+                break;
+        }
+#ifdef PEX_USE_RTOS
+    }
+#endif
+}
+
+/* ---------------- Task2 (GREEN) ---------------- */
+void Task2_task(os_task_param_t task_init_data)
+{
+    typedef enum { STATE_GREEN_ON, STATE_GREEN_OFF } fsm2_state_t;
+    fsm2_state_t currentState = STATE_GREEN_ON;
+
+    demo_msg_t rx;
+    osa_status_t status;
+
+    ledrgb_init();
+
+#ifdef PEX_USE_RTOS
+    while (1) {
+#endif
+        DbgConsole_Printf("Task2: waiting for message at tick=%lu\r\n", (unsigned long)xTaskGetTickCount());
+        /* OSA_MsgQGet(signature): osa_status_t OSA_MsgQGet(msg_queue_handler_t handle, void *msg, uint32_t timeout) */
+        status = OSA_MsgQGet(msgqHandle, (void *)&rx, OSA_WAIT_FOREVER);
+        if (status == kStatus_OSA_Success) {
+            DbgConsole_Printf("Task2: Got msg seq=%u at tick=%lu\r\n", (unsigned)rx.seq, (unsigned long)xTaskGetTickCount());
+
+            /* perform green cycle once per message */
+            switch (currentState) {
+                case STATE_GREEN_ON:
+                    ledrgb_setGreenLed();
+                    DbgConsole_Printf("Task2: GREEN set at tick=%lu\r\n", (unsigned long)xTaskGetTickCount());
+                    vTaskDelay(pdMS_TO_TICKS(300));
+                    currentState = STATE_GREEN_OFF;
+                    break;
+
+                case STATE_GREEN_OFF:
+                    ledrgb_clearGreenLed();
+                    DbgConsole_Printf("Task2: GREEN cleared at tick=%lu\r\n", (unsigned long)xTaskGetTickCount());
+                    vTaskDelay(pdMS_TO_TICKS(300));
+                    currentState = STATE_GREEN_ON;
+                    break;
+
+                default:
+                    currentState = STATE_GREEN_ON;
+                    break;
+            }
+        } else {
+            DbgConsole_Printf("Task2: OSA_MsgQGet error %d\r\n", status);
+            vTaskDelay(pdMS_TO_TICKS(1000));
+        }
+#ifdef PEX_USE_RTOS
+    }
+#endif
+}

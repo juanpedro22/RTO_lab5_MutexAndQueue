@@ -1,0 +1,35 @@
+#include "Cpu.h"
+#include "Events.h"
+#include "FreeRTOS.h"
+#include "task.h"
+#include "semphr.h"
+#include "ledrgb_hal.h"
+
+/* Definição do mutex usado por os_tasks.c */
+SemaphoreHandle_t xLedMutex = NULL;
+
+int main(void)
+{
+    /* inicializações do sistema geradas pelo Processor Expert / SDK */
+    PE_low_level_init();
+
+    /* inicializar driver do LED (apenas uma vez) */
+    ledrgb_init();
+
+    /* criar mutex para proteger acesso ao LED */
+    xLedMutex = xSemaphoreCreateMutex();
+    if (xLedMutex == NULL) {
+        /* fallback: falha ao criar mutex */
+        /* aqui: entrar em loop seguro ou log */
+        for (;;) { /* você pode piscar LED de erro */ }
+    }
+
+    /* criar tasks, filas, etc. (se ainda não criadas pelo Generated_Code) */
+    /* ... */
+
+    /* iniciar scheduler */
+    vTaskStartScheduler();
+
+    /* não deveria chegar aqui */
+    for (;;);
+}

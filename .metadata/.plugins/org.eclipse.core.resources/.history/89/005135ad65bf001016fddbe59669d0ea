@@ -1,0 +1,169 @@
+<CodeGenerationInfo>
+  <ToolchainSettings>
+    <option>
+      <name>PE_G_4PEx_ToolChain_CompilerCpp_SearchUserPaths</name>
+      <values lines_count="27">
+        <Line>"${ProjDirPath}/SDK/platform/hal/inc"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/hal/inc"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/hal/src/sim/MKL25Z4"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/hal/inc"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/hal/inc"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/system/src/clock/MKL25Z4"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/system/inc"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/system/src/clock/MKL25Z4"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/system/inc"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/hal/inc"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/hal/inc"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/hal/src/sim/MKL25Z4"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/hal/inc"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/system/inc"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/osa/inc"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/osa/inc"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/CMSIS/Include"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/CMSIS/Include"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/CMSIS/Include"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/CMSIS/Include"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/CMSIS/Include"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/devices"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/devices/MKL25Z4/include"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/devices/MKL25Z4/startup"</Line>
+        <Line>"${ProjDirPath}/Generated_Code/SDK/platform/devices/MKL25Z4/startup"</Line>
+        <Line>"${ProjDirPath}/Sources"</Line>
+        <Line>"${ProjDirPath}/Generated_Code"</Line>
+      </values>
+    </option>
+    <option>
+      <name>PE_G_4PEx_ToolChain_Asm_Defines</name>
+      <values lines_count="1">
+        <Line>"FSL_OSA_BM_TIMER_CONFIG=2"</Line>
+      </values>
+    </option>
+    <option>
+      <name>PE_G_4PEx_ToolChain_CompilerCpp_Defines</name>
+      <values lines_count="1">
+        <Line>"FSL_OSA_BM_TIMER_CONFIG=2"</Line>
+      </values>
+    </option>
+    <option>
+      <name>PE_G_4PEx_ToolChain_Linker_OtherC</name>
+      <value>-specs=nosys.specs -specs=nano.specs</value>
+    </option>
+    <option>
+      <name>PE_G_4PEx_ToolChain_Compiler_Defines</name>
+      <values lines_count="1">
+        <Line>"FSL_OSA_BM_TIMER_CONFIG=2"</Line>
+      </values>
+    </option>
+    <option>
+      <name>PE_G_4PEx_ToolChain_Compiler_SearchUserPaths</name>
+      <values lines_count="27">
+        <Line>"${ProjDirPath}/SDK/platform/hal/inc"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/hal/inc"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/hal/src/sim/MKL25Z4"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/hal/inc"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/hal/inc"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/system/src/clock/MKL25Z4"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/system/inc"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/system/src/clock/MKL25Z4"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/system/inc"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/hal/inc"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/hal/inc"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/hal/src/sim/MKL25Z4"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/hal/inc"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/system/inc"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/osa/inc"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/osa/inc"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/CMSIS/Include"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/CMSIS/Include"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/CMSIS/Include"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/CMSIS/Include"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/CMSIS/Include"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/devices"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/devices/MKL25Z4/include"</Line>
+        <Line>"${ProjDirPath}/SDK/platform/devices/MKL25Z4/startup"</Line>
+        <Line>"${ProjDirPath}/Generated_Code/SDK/platform/devices/MKL25Z4/startup"</Line>
+        <Line>"${ProjDirPath}/Sources"</Line>
+        <Line>"${ProjDirPath}/Generated_Code"</Line>
+      </values>
+    </option>
+    <option>
+      <name>PE_G_4PEx_ToolChain_Linker_OtherCpp</name>
+      <value>-specs=nosys.specs -specs=nano.specs</value>
+    </option>
+    <option>
+      <name>PE_G_4PEx_ilg_gnuarmeclipse_managedbuild_cross_option_c_compiler_defs</name>
+      <values lines_count="1">
+        <Line>"CPU_MKL25Z128VLK4"</Line>
+      </values>
+    </option>
+  </ToolchainSettings>
+  <GeneratedFilesList>
+    <GeneratedByPE>
+      <File Name="SDK/platform/hal/src/rtc/fsl_rtc_hal.c" FileDate="2025-11-11, 23:18:50" FileAge="1762910330096" FileType="1048576" />
+      <File Name="SDK/platform/devices/MKL25Z4/startup/system_MKL25Z4.c" FileDate="2025-11-11, 23:18:50" FileAge="1762910330186" FileType="1048576" />
+      <File Name="SDK/platform/system/src/interrupt/fsl_interrupt_manager.c" FileDate="2025-11-11, 23:18:50" FileAge="1762910330131" FileType="1048576" />
+      <File Name="SDK/platform/devices/fsl_device_registers.h" FileDate="2025-11-11, 23:18:50" FileAge="1762910330163" FileType="1048576" />
+      <File Name="SDK/platform/osa/inc/fsl_os_abstraction.h" FileDate="2025-11-11, 23:18:50" FileAge="1762910330140" FileType="1048576" />
+      <File Name="SDK/platform/hal/inc/fsl_rtc_hal.h" FileDate="2025-11-11, 23:18:50" FileAge="1762910330098" FileType="1048576" />
+      <File Name="SDK/platform/devices/startup.h" FileDate="2025-11-11, 23:18:50" FileAge="1762910330179" FileType="1048576" />
+      <File Name="SDK/platform/CMSIS/Include/core_cmFunc.h" FileDate="2025-11-11, 23:18:50" FileAge="1762910330150" FileType="1048576" />
+      <File Name="Project_Settings/Linker_Files/ProcessorExpert.ld" FileDate="2025-11-11, 23:18:50" FileAge="1762910330211" FileType="8" CompNumb="1" />
+      <File Name="SDK/platform/system/src/clock/fsl_clock_manager.c" FileDate="2025-11-11, 23:18:50" FileAge="1762910330104" FileType="1048576" />
+      <File Name="Documentation/lab5.txt" FileDate="2025-11-11, 23:18:50" FileAge="1762910330575" FileType="3072" />
+      <File Name="SDK/platform/devices/startup.c" FileDate="2025-11-11, 23:18:50" FileAge="1762910330177" FileType="1048576" />
+      <File Name="SDK/platform/osa/src/fsl_os_abstraction_bm.c" FileDate="2025-11-11, 23:18:50" FileAge="1762910330137" FileType="1048576" />
+      <File Name="SDK/platform/osa/inc/fsl_os_abstraction_bm.h" FileDate="2025-11-11, 23:18:50" FileAge="1762910330142" FileType="1048576" />
+      <File Name="Documentation/doxygen/pex.css" FileDate="2025-11-11, 23:18:49" FileAge="1762910329913" FileType="16384" CompNumb="1" />
+      <File Name="Generated_Code/clockMan1.h" FileDate="2025-11-11, 23:18:50" FileAge="1762910330250" FileType="45637" CompNumb="2" />
+      <File Name="Sources/Events.h" FileDate="2025-11-11, 23:18:50" FileAge="1762910330197" FileType="131328" />
+      <File Name="Documentation/doxygen/pex.doxyfile" FileDate="2025-11-11, 23:18:50" FileAge="1762910330202" FileType="45637" CompNumb="1" />
+      <File Name="SDK/platform/devices/MKL25Z4/startup/gcc/startup_MKL25Z4.S" FileDate="2025-11-11, 23:18:50" FileAge="1762910330184" FileType="1048576" />
+      <File Name="SDK/platform/hal/src/osc/fsl_osc_hal.c" FileDate="2025-11-11, 23:18:50" FileAge="1762910330087" FileType="1048576" />
+      <File Name="SDK/platform/system/src/clock/MKL25Z4/fsl_clock_MKL25Z4.h" FileDate="2025-11-11, 23:18:50" FileAge="1762910330112" FileType="1048576" />
+      <File Name="Generated_Code/PE_low_level_init.h" FileDate="2025-11-11, 23:18:50" FileAge="1762910330213" FileType="45637" CompNumb="1" />
+      <File Name="Generated_Code/clockMan1.c" FileDate="2025-11-11, 23:18:50" FileAge="1762910330248" FileType="45637" CompNumb="2" />
+      <File Name="Sources/Events.c" FileDate="2025-11-11, 23:18:50" FileAge="1762910330194" FileType="131328" />
+      <File Name="Generated_Code/hardware_init.c" FileDate="2025-11-11, 23:18:50" FileAge="1762910330229" FileType="45637" CompNumb="7" />
+      <File Name="SDK/platform/system/src/clock/MKL25Z4/fsl_clock_MKL25Z4.c" FileDate="2025-11-11, 23:18:50" FileAge="1762910330110" FileType="1048576" />
+      <File Name="Documentation/lab5_Settings.xml" FileDate="2025-11-11, 23:18:50" FileAge="1762910330325" FileType="3072" />
+      <File Name="SDK/platform/hal/src/port/fsl_port_hal.c" FileDate="2025-11-11, 23:18:50" FileAge="1762910330126" FileType="1048576" />
+      <File Name="ProjectInfo.xml" FileDate="2025-11-11, 23:18:50" FileAge="1762910330573" FileType="45637" />
+      <File Name="Sources/main.c" FileDate="2025-11-11, 23:18:50" FileAge="1762910330220" FileType="128" />
+      <File Name="SDK/platform/devices/MKL25Z4/include/MKL25Z4_extension.h" FileDate="2025-11-11, 23:18:50" FileAge="1762910330173" FileType="1048576" />
+      <File Name="SDK/platform/devices/MKL25Z4/include/MKL25Z4_features.h" FileDate="2025-11-11, 23:18:50" FileAge="1762910330175" FileType="1048576" />
+      <File Name="SDK/platform/drivers/src/rtc/fsl_rtc_common.c" FileDate="2025-11-11, 23:18:50" FileAge="1762910330123" FileType="1048576" />
+      <File Name="Generated_Code/Cpu.h" FileDate="2025-11-11, 23:18:50" FileAge="1762910330218" FileType="45637" CompNumb="1" />
+      <File Name="Generated_Code/board.h" FileDate="2025-11-11, 23:18:50" FileAge="1762910330231" FileType="45637" CompNumb="7" />
+      <File Name="Documentation/doxygen/RoutingReport_component.txt" FileDate="2025-11-11, 23:18:50" FileAge="1762910330205" FileType="45637" CompNumb="1" />
+      <File Name="SDK/platform/system/inc/fsl_interrupt_manager.h" FileDate="2025-11-11, 23:18:50" FileAge="1762910330133" FileType="1048576" />
+      <File Name="Generated_Code/Cpu.c" FileDate="2025-11-11, 23:18:50" FileAge="1762910330216" FileType="45637" CompNumb="1" />
+      <File Name="Generated_Code/SDK/platform/devices/MKL25Z4/startup/system_MKL25Z4.h" FileDate="2025-11-11, 23:18:50" FileAge="1762910330245" FileType="45637" CompNumb="2" />
+      <File Name="Static_Code/System/PE_low_level_init.c" FileDate="2025-11-11, 23:18:50" FileAge="1762910330191" FileType="1048576" />
+      <File Name="SDK/platform/system/src/clock/fsl_clock_manager_common.c" FileDate="2025-11-11, 23:18:50" FileAge="1762910330106" FileType="1048576" />
+      <File Name="SDK/platform/CMSIS/Include/core_cmSimd.h" FileDate="2025-11-11, 23:18:50" FileAge="1762910330148" FileType="1048576" />
+      <File Name="SDK/platform/hal/inc/fsl_mcg_hal_modes.h" FileDate="2025-11-11, 23:18:50" FileAge="1762910330068" FileType="1048576" />
+      <File Name="SDK/platform/CMSIS/Include/arm_math.h" FileDate="2025-11-11, 23:18:50" FileAge="1762910330159" FileType="1048576" />
+      <File Name="Documentation/doxygen/lab5_project.txt" FileDate="2025-11-11, 23:18:50" FileAge="1762910330207" FileType="45637" CompNumb="1" />
+      <File Name="SDK/platform/hal/inc/fsl_mcg_hal.h" FileDate="2025-11-11, 23:18:50" FileAge="1762910330065" FileType="1048576" />
+      <File Name="SDK/platform/devices/MKL25Z4/include/MKL25Z4.h" FileDate="2025-11-11, 23:18:50" FileAge="1762910330169" FileType="1048576" />
+      <File Name="SDK/platform/hal/src/mcg/fsl_mcg_hal.c" FileDate="2025-11-11, 23:18:50" FileAge="1762910330052" FileType="1048576" />
+      <File Name="SDK/platform/devices/MKL25Z4/include/fsl_bitaccess.h" FileDate="2025-11-11, 23:18:50" FileAge="1762910330167" FileType="1048576" />
+      <File Name="SDK/platform/CMSIS/Include/arm_const_structs.h" FileDate="2025-11-11, 23:18:50" FileAge="1762910330157" FileType="1048576" />
+      <File Name="SDK/platform/CMSIS/Include/arm_common_tables.h" FileDate="2025-11-11, 23:18:50" FileAge="1762910330155" FileType="1048576" />
+      <File Name="Generated_Code/pin_init.h" FileDate="2025-11-11, 23:18:50" FileAge="1762910330236" FileType="45637" CompNumb="7" />
+      <File Name="SDK/platform/hal/inc/fsl_sim_hal.h" FileDate="2025-11-11, 23:18:50" FileAge="1762910330071" FileType="1048576" />
+      <File Name="SDK/platform/hal/inc/fsl_port_hal.h" FileDate="2025-11-11, 23:18:50" FileAge="1762910330128" FileType="1048576" />
+      <File Name="Generated_Code/pin_init.c" FileDate="2025-11-11, 23:18:50" FileAge="1762910330234" FileType="45637" CompNumb="7" />
+      <File Name="SDK/platform/CMSIS/Include/core_cmInstr.h" FileDate="2025-11-11, 23:18:50" FileAge="1762910330152" FileType="1048576" />
+      <File Name="Generated_Code/osa1.h" FileDate="2025-11-11, 23:18:50" FileAge="1762910330226" FileType="45637" CompNumb="12" />
+      <File Name="SDK/platform/hal/inc/fsl_osc_hal.h" FileDate="2025-11-11, 23:18:50" FileAge="1762910330091" FileType="1048576" />
+      <File Name="SDK/platform/hal/src/sim/MKL25Z4/fsl_sim_hal_MKL25Z4.h" FileDate="2025-11-11, 23:18:50" FileAge="1762910330082" FileType="1048576" />
+      <File Name="SDK/platform/hal/src/mcg/fsl_mcg_hal_modes.c" FileDate="2025-11-11, 23:18:50" FileAge="1762910330058" FileType="1048576" />
+      <File Name="Generated_Code/osa1.c" FileDate="2025-11-11, 23:18:50" FileAge="1762910330223" FileType="45637" CompNumb="12" />
+      <File Name="SDK/platform/CMSIS/Include/core_cm0plus.h" FileDate="2025-11-11, 23:18:50" FileAge="1762910330147" FileType="1048576" />
+      <File Name="SDK/platform/hal/src/sim/MKL25Z4/fsl_sim_hal_MKL25Z4.c" FileDate="2025-11-11, 23:18:50" FileAge="1762910330078" FileType="1048576" />
+      <File Name="SDK/platform/system/inc/fsl_clock_manager.h" FileDate="2025-11-11, 23:18:50" FileAge="1762910330116" FileType="1048576" />
+    </GeneratedByPE>
+  </GeneratedFilesList>
+  <CodeGenReference>1</CodeGenReference>
+</CodeGenerationInfo>

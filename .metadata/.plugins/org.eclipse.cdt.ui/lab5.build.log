@@ -1,0 +1,11 @@
+00:20:20 **** Incremental Build of configuration Debug for project lab5 ****
+make all 
+'Invoking: Cross ARM GNU Print Size'
+arm-none-eabi-size --format=berkeley "lab5.elf"
+   text	   data	    bss	    dec	    hex	filename
+  22460	    128	   3128	  25716	   6474	lab5.elf
+'Finished building: lab5.siz'
+' '
+
+00:20:21 Build Finished (took 1s.52ms)
+

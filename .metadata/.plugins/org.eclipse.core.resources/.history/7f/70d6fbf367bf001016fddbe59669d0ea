@@ -1,0 +1,56 @@
+/* main.c - OSA MsgQ (SDK variant with msg_queue_t / msg_queue_handler_t) */
+
+#include "Cpu.h"
+#include "Events.h"
+#include "os_tasks.h"
+
+#include "queue_demo.h"
+#include "fsl_os_abstraction.h"
+#include "fsl_debug_console.h"
+#include "free_rtos.h"
+#include "osa1.h"
+
+#if CPU_INIT_CONFIG
+  #include "Init_Config.h"
+#endif
+
+/* --- Queue backing storage (SDK-managed type) --- */
+/* Many SDKs expect a msg_queue_t struct (type defined in fsl_os_abstraction.h) */
+static msg_queue_t msgqHandleBuffer; /* buffer object (actual size defined by SDK) */
+
+/* The handle returned by OSA_MsgQCreate (type provided by the SDK) */
+msg_queue_handler_t msgqHandle; /* exported for tasks via extern in os_tasks.c */
+
+int main(void)
+{
+  osa_status_t status;
+
+  PE_low_level_init();
+
+#ifdef BOARD_DEBUG_UART_BASEADDR
+  DbgConsole_Init(BOARD_DEBUG_UART_BASEADDR,
+                  BOARD_DEBUG_UART_BAUDRATE,
+                  DEBUG_CONSOLE_DEVICE_TYPE_UART,
+                  BOARD_DEBUG_UART_CLK_FREQ);
+#endif
+
+  DbgConsole_Printf("\r\n--- LAB-5: OSA MsgQ (SDK msg_queue_t) Demo ---\r\n");
+
+  /* Create message queue before RTOS start: pass pointer to the msg_queue_t buffer */
+  msgqHandle = OSA_MsgQCreate(&msgqHandleBuffer, MSG_QUEUE_LENGTH, MSG_QUEUE_MSG_SIZE);
+  /* Some SDKs return 0 or NULL on failure, others return a status; handle conservatively */
+  if ((msgqHandle == (msg_queue_handler_t)0) || (msgqHandle == (msg_queue_handler_t)-1)) {
+      DbgConsole_Printf("Main: OSA_MsgQCreate returned invalid handle (0 or -1)\r\n");
+      for(;;) {}
+  } else {
+      DbgConsole_Printf("Main: MsgQ created (len=%u, msg_size=%u)\r\n",
+                        (unsigned)MSG_QUEUE_LENGTH, (unsigned)MSG_QUEUE_MSG_SIZE);
+  }
+
+#ifdef PEX_RTOS_START
+  PEX_RTOS_START();
+#endif
+
+  for(;;) {}
+  return 0;
+}
